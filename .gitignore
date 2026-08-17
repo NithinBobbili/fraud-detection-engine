@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# Spark
+checkpoints/
+spark-warehouse/
+derby.log
+metastore_db/
+
+# Generated data / model artifacts (regenerate via scripts/, don't commit)
+data/*.json
+!data/sample_transactions.json
+models/*.joblib
+models/*.txt
+output/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp

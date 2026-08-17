@@ -1,0 +1,45 @@
+version: "3.8"
+
+# Local development Kafka cluster (KRaft mode — no separate Zookeeper
+# needed). This is intentionally the only infrastructure dependency:
+# everything else in this project (Spark, the model, the scripts) runs
+# directly on the host so `docker-compose up` plus a couple of `python`
+# commands is enough to see the whole pipeline end to end.
+services:
+  kafka:
+    image: bitnami/kafka:3.7
+    container_name: fraud-demo-kafka
+    ports:
+      - "9092:9092"
+    environment:
+      - KAFKA_CFG_NODE_ID=0
+      - KAFKA_CFG_PROCESS_ROLES=controller,broker
+      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093
+      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://localhost:9092
+      - KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=0@kafka:9093
+      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      - ALLOW_PLAINTEXT_LISTENER=yes
+    volumes:
+      - kafka_data:/bitnami/kafka
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-topics.sh --bootstrap-server localhost:9092 --list"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+
+  # Web UI for inspecting topics/messages during local development.
+  # Entirely optional — comment out if you don't want it running.
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: fraud-demo-kafka-ui
+    depends_on:
+      - kafka
+    ports:
+      - "8080:8080"
+    environment:
+      - KAFKA_CLUSTERS_0_NAME=local
+      - KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=kafka:9092
+
+volumes:
+  kafka_data:
